@@ -1,0 +1,17 @@
+brotli==1.2.1
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+imageio-ffmpeg==0.8.2
+msvc_runtime==14.44.35112
+mutagen==1.48.1
+nodejs-wheel-binaries==24.19.0
+numpy==2.2.6
+pycryptodomex==3.24.2
+requests==2.34.2
+sherpa-onnx==2.0.4
+sherpa-onnx-core==2.0.4
+urllib3==2.8.1
+websockets==17.4
+yt-dlp==2026.10.21
+yt-dlp-ejs==0.8.0

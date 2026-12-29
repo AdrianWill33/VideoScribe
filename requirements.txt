@@ -1,0 +1,6 @@
+yt-dlp[default]==2026.10.21
+nodejs-wheel-binaries==24.19.0
+requests==2.34.2
+imageio-ffmpeg==0.8.2
+sherpa-onnx==2.0.4
+numpy==2.2.6

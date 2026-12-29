@@ -1,0 +1,964 @@
+{
+ "q06": {
+  "name": "Qwen3-ASR 0.6B",
+  "engine": "onnx",
+  "version": "2026-03-25",
+  "precision": "INT8",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
+    "sha": "393f8a14e2f5fb96746aaab342997a40641001fbd5bf9592a080a8329178ee96",
+    "size": 878702423,
+    "extract": {
+     "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/conv_frontend.onnx": [
+      "conv_frontend.onnx",
+      "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e",
+      44148281
+     ],
+     "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/encoder.int8.onnx": [
+      "encoder.int8.onnx",
+      "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9",
+      182491662
+     ],
+     "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/decoder.int8.onnx": [
+      "decoder.int8.onnx",
+      "4f6885be5959ae26af3089d38ee7972c5fafbeeb1cf8d5e76eab6d8b61ca5771",
+      755914231
+     ],
+     "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/tokenizer/merges.txt": [
+      "tokenizer/merges.txt",
+      "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      1671853
+     ],
+     "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/tokenizer/vocab.json": [
+      "tokenizer/vocab.json",
+      "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      2776833
+     ],
+     "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/tokenizer/tokenizer_config.json": [
+      "tokenizer/tokenizer_config.json",
+      "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c",
+      12487
+     ]
+    }
+   }
+  ],
+  "license": "Apache-2.0",
+  "languages": [
+   "中文",
+   "英语",
+   "多语自动"
+  ],
+  "devices": [
+   "cpu",
+   "cuda"
+  ],
+  "context": 512,
+  "output": 256
+ },
+ "q17": {
+  "name": "Qwen3-ASR 1.7B",
+  "engine": "onnx",
+  "version": "455608654f",
+  "precision": "INT8 混合",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/LICENSE",
+    "sha": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "size": 11357,
+    "target": "LICENSE"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/MODIFICATIONS.md",
+    "sha": "de29eef203e22864e9fc2b2a839fd9f3a553b69cb4c4ae90d131a98f703075d8",
+    "size": 1384,
+    "target": "MODIFICATIONS.md"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/NOTICE",
+    "sha": "b54e3136da1324d03887cb52b8efe1f151c4b1a21c39a651f2d90489c25659a3",
+    "size": 707,
+    "target": "NOTICE"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/conv_frontend.onnx",
+    "sha": "04e7cf82516a445c3dfb7d9662ca3231afb8220c14116c7cec83aedb0f3a8fd7",
+    "size": 54223863,
+    "target": "conv_frontend.onnx"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/decoder.int8.onnx",
+    "sha": "5873c56e5431830065bbc7814fe64e65608cb83c60cd346b0649524d0731db37",
+    "size": 5167918,
+    "target": "decoder.int8.onnx"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/decoder.int8.onnx.data",
+    "sha": "92bdbc584e1bc4657cdb4de4cad10f336082a754a0e9ce52acab2f9050a88b20",
+    "size": 4022546432,
+    "target": "decoder.int8.onnx.data"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/encoder.int8.onnx",
+    "sha": "d4a47f8aef45649486db25a12880e50a4844fe107f4f59adfee79170875c0b7f",
+    "size": 308150640,
+    "target": "encoder.int8.onnx"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/tokenizer/merges.txt",
+    "sha": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "size": 1671853,
+    "target": "tokenizer/merges.txt"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/tokenizer/tokenizer_config.json",
+    "sha": "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c",
+    "size": 12487,
+    "target": "tokenizer/tokenizer_config.json"
+   },
+   {
+    "url": "https://huggingface.co/solavr/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/455608654fe097e55cc9ecac65fd83e53d2347c1/tokenizer/vocab.json",
+    "sha": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "size": 2776833,
+    "target": "tokenizer/vocab.json"
+   }
+  ],
+  "license": "Apache-2.0",
+  "languages": [
+   "中文",
+   "英语",
+   "多语自动"
+  ],
+  "devices": [
+   "cpu",
+   "cuda"
+  ],
+  "context": 512,
+  "output": 256
+ },
+ "g06": {
+  "name": "Qwen3-ASR 0.6B",
+  "engine": "gguf",
+  "version": "7e7c69a577",
+  "precision": "Q8_0",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf/resolve/7e7c69a577fa2725dfedbe34b5e999336e30a19b/Qwen3-ASR-0.6B-Q8_0.gguf",
+    "sha": "f081b2d5e23bd669d92cc331d722a8a0681943b8e6f34b48996fd5c319b5acd8",
+    "size": 850423456,
+    "target": "Qwen3-ASR-0.6B-Q8_0.gguf"
+   }
+  ],
+  "license": "Apache-2.0",
+  "languages": [
+   "中文",
+   "英语",
+   "多语自动"
+  ],
+  "devices": [
+   "cpu",
+   "vulkan",
+   "cuda"
+  ],
+  "context": null,
+  "output": null
+ },
+ "g17": {
+  "name": "Qwen3-ASR 1.7B",
+  "engine": "gguf",
+  "version": "0e0a596e39",
+  "precision": "Q8_0",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f/Qwen3-ASR-1.7B-Q8_0.gguf",
+    "sha": "9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7",
+    "size": 2185030624,
+    "target": "Qwen3-ASR-1.7B-Q8_0.gguf"
+   }
+  ],
+  "license": "Apache-2.0",
+  "languages": [
+   "中文",
+   "英语",
+   "多语自动"
+  ],
+  "devices": [
+   "cpu",
+   "vulkan",
+   "cuda"
+  ],
+  "context": null,
+  "output": null
+ },
+ "vk": {
+  "name": "GGUF · CPU / Vulkan",
+  "engine": "runtime",
+  "version": "0.6.0",
+  "precision": "",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe-native-0.6.0-windows-x86_64-cpu-vulkan.tar.gz",
+    "sha": "d30604227513b5b6545544940806379b5d4e2349efd47265d4db6611cdab453f",
+    "size": 18044508,
+    "extract": {
+     "transcribe-native-windows-x86_64-cpu-vulkan/contract.json": [
+      "contract.json",
+      "659cb55b27f41e0a29821c6bc389139da5c2a9c7fa15a8211b59383cfb93b985",
+      125
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-base.dll": [
+      "ggml-base.dll",
+      "1b654f23ed4e0a931966564eae842cbc592baa99ff186abf3c1f79faa472ba9c",
+      712192
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-alderlake.dll": [
+      "ggml-cpu-alderlake.dll",
+      "7f403f19221aec401ac729d56b92a2e81ed349dc5cd85e155dd07b1fe5f7f269",
+      1114624
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-cannonlake.dll": [
+      "ggml-cpu-cannonlake.dll",
+      "9213efa90456d00d7b638a19809ced43f1a0b3e2de76170a7483336e925e18d5",
+      1232896
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-cascadelake.dll": [
+      "ggml-cpu-cascadelake.dll",
+      "fe92aafc4d3070afcb7e3880fafa746e8e2bbd309daddf27ae35e379b3feefc1",
+      1235456
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-haswell.dll": [
+      "ggml-cpu-haswell.dll",
+      "45b56ae5547a86bb27ac4298fae6cb1a9444be6975fe99198192636b0ecd201e",
+      1116160
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-icelake.dll": [
+      "ggml-cpu-icelake.dll",
+      "1c085e030e136b525521b595f98219a2704f9e93526b67de673016e2d40ae3ba",
+      1235456
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-sandybridge.dll": [
+      "ggml-cpu-sandybridge.dll",
+      "5e9f9f9245db70a63aaf5fdfa7459ea66d46f7bb23083b871484e2fcdbe15858",
+      1094144
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-skylakex.dll": [
+      "ggml-cpu-skylakex.dll",
+      "f3742dd33d3546df7d54bf19202190dbf38d8269646bc0e840d7b655f5781cf8",
+      1232896
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-sse42.dll": [
+      "ggml-cpu-sse42.dll",
+      "db4ff45b3fd9fa8b8f371760cdb98aed53a3141c77e7b53b1938239979061a81",
+      861184
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-cpu-x64.dll": [
+      "ggml-cpu-x64.dll",
+      "c636957d6b10291e8af897e33328534d5ae39fef4abbf5629da22143aa8de3eb",
+      862208
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml-vulkan.dll": [
+      "ggml-vulkan.dll",
+      "fa8b8b13655cca70476c1792ad749aee3e2a60d2b376dea1c9979b2beeeefca2",
+      43355648
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/ggml.dll": [
+      "ggml.dll",
+      "c2e0953c4ec01f71a0dfb991382d8c2d240a63ade24ec390d36dfb3319fe495a",
+      61440
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/transcribe.dll": [
+      "transcribe.dll",
+      "5b6e946a852b995b1e2454c105bc418a5af30628e203d83e57ab4e6a55b852e7",
+      2636288
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/licenses/LICENSE": [
+      "licenses/LICENSE",
+      "acef7d1711847656cdeb0007784dbe19bd7fd069767b0b38bd62714c6a8f3159",
+      1104
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/licenses/ggml/LICENSE": [
+      "licenses/ggml/LICENSE",
+      "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      1099
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/licenses/src/third_party/miniz/LICENSE": [
+      "licenses/src/third_party/miniz/LICENSE",
+      "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3",
+      1184
+     ],
+     "transcribe-native-windows-x86_64-cpu-vulkan/licenses/src/third_party/silero_vad/LICENSE": [
+      "licenses/src/third_party/silero_vad/LICENSE",
+      "9cb98d261a9f2dfd347ee43b314343c68fe063ecc7f31514e24b248b1be727c6",
+      1095
+     ]
+    }
+   },
+   {
+    "url": "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe_cpp-0.6.0-py3-none-any.whl",
+    "sha": "ff3d52a1ae704163a5340ff19c92842b8a9906ca44e1d87e4c5c2178b596d85f",
+    "size": 53215,
+    "extract": {
+     "transcribe_cpp/__init__.py": [
+      "transcribe_cpp/__init__.py",
+      "b3f6824e38d099e803e9bd46e8c78c55f2b604a6ecfa2a5f65d3c7b1d6276891",
+      118686
+     ],
+     "transcribe_cpp/_abi.py": [
+      "transcribe_cpp/_abi.py",
+      "8f98f6015353b6851d5b6003fe3a57925ee9b1a393ca488552d945254d03c8b0",
+      3236
+     ],
+     "transcribe_cpp/_generated.py": [
+      "transcribe_cpp/_generated.py",
+      "849466d88b60a8eac0bf2b1c0bd66082ed67ca2f7ffcc8e3f9dc13344b920b1e",
+      48589
+     ],
+     "transcribe_cpp/_library.py": [
+      "transcribe_cpp/_library.py",
+      "cce7021c4cd3c2a27fdf9625646d2e0db9ac2f6442a8ac5722f97a94d1d3e7b1",
+      15629
+     ],
+     "transcribe_cpp/errors.py": [
+      "transcribe_cpp/errors.py",
+      "32d11b3e9b5846bd8c108aff09edc4ac64018d89e62d326a939fe229a87358fc",
+      6594
+     ]
+    }
+   }
+  ],
+  "license": "见上游包内许可",
+  "languages": [],
+  "devices": [],
+  "context": null,
+  "output": null
+ },
+ "cu": {
+  "name": "GGUF · CUDA 12",
+  "engine": "runtime",
+  "version": "0.6.0",
+  "precision": "",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe-native-0.6.0-windows-x86_64-cuda.tar.gz",
+    "sha": "6478edc9fba3c0be3b7c8b53a657624175b61a10acbc3680ec4507f70f855246",
+    "size": 260549781,
+    "extract": {
+     "transcribe-native-windows-x86_64-cuda/contract.json": [
+      "contract.json",
+      "fea95537602baea4f855dee07864e39b47aed8942ea28f5968cdf208dda81a0d",
+      125
+     ],
+     "transcribe-native-windows-x86_64-cuda/ggml-base.dll": [
+      "ggml-base.dll",
+      "d8f06a0a82bd0f899d42876c54aca52e1d794bb22bea2850e9d571c275313889",
+      712192
+     ],
+     "transcribe-native-windows-x86_64-cuda/ggml-cpu.dll": [
+      "ggml-cpu.dll",
+      "a0fabf134cb7d755534ae552f8cebd113c0f7a2947d8e5721e43db0b74eea09f",
+      862208
+     ],
+     "transcribe-native-windows-x86_64-cuda/ggml-cuda.dll": [
+      "ggml-cuda.dll",
+      "e2ec487def48f15f1993c8a562efdf588455f7f66a118538859949b5e0ef866b",
+      261259264
+     ],
+     "transcribe-native-windows-x86_64-cuda/ggml-vulkan.dll": [
+      "ggml-vulkan.dll",
+      "a3539192f8c4635b41f5196892a70cf0fed35a738164333f1e7a8f5945807545",
+      43355648
+     ],
+     "transcribe-native-windows-x86_64-cuda/ggml.dll": [
+      "ggml.dll",
+      "83dd7e54f74daba793064e72e16773006fc6cdd06cdf65b722e92b5eac4b5583",
+      61440
+     ],
+     "transcribe-native-windows-x86_64-cuda/transcribe.dll": [
+      "transcribe.dll",
+      "d9234957f00818c099453f0eb900de385fd12a236349ec602755703cbc82c50a",
+      2636288
+     ],
+     "transcribe-native-windows-x86_64-cuda/licenses/LICENSE": [
+      "licenses/LICENSE",
+      "acef7d1711847656cdeb0007784dbe19bd7fd069767b0b38bd62714c6a8f3159",
+      1104
+     ],
+     "transcribe-native-windows-x86_64-cuda/licenses/LICENSE-ggml": [
+      "licenses/LICENSE-ggml",
+      "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      1099
+     ],
+     "transcribe-native-windows-x86_64-cuda/licenses/LICENSE-miniz": [
+      "licenses/LICENSE-miniz",
+      "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3",
+      1184
+     ],
+     "transcribe-native-windows-x86_64-cuda/licenses/LICENSE-silero_vad": [
+      "licenses/LICENSE-silero_vad",
+      "9cb98d261a9f2dfd347ee43b314343c68fe063ecc7f31514e24b248b1be727c6",
+      1095
+     ]
+    }
+   },
+   {
+    "url": "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe_cpp-0.6.0-py3-none-any.whl",
+    "sha": "ff3d52a1ae704163a5340ff19c92842b8a9906ca44e1d87e4c5c2178b596d85f",
+    "size": 53215,
+    "extract": {
+     "transcribe_cpp/__init__.py": [
+      "transcribe_cpp/__init__.py",
+      "b3f6824e38d099e803e9bd46e8c78c55f2b604a6ecfa2a5f65d3c7b1d6276891",
+      118686
+     ],
+     "transcribe_cpp/_abi.py": [
+      "transcribe_cpp/_abi.py",
+      "8f98f6015353b6851d5b6003fe3a57925ee9b1a393ca488552d945254d03c8b0",
+      3236
+     ],
+     "transcribe_cpp/_generated.py": [
+      "transcribe_cpp/_generated.py",
+      "849466d88b60a8eac0bf2b1c0bd66082ed67ca2f7ffcc8e3f9dc13344b920b1e",
+      48589
+     ],
+     "transcribe_cpp/_library.py": [
+      "transcribe_cpp/_library.py",
+      "cce7021c4cd3c2a27fdf9625646d2e0db9ac2f6442a8ac5722f97a94d1d3e7b1",
+      15629
+     ],
+     "transcribe_cpp/errors.py": [
+      "transcribe_cpp/errors.py",
+      "32d11b3e9b5846bd8c108aff09edc4ac64018d89e62d326a939fe229a87358fc",
+      6594
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/84/f7/985e9bdbe3e0ac9298fcc8cfa51a392862a46a0ffaccbbd56939b62a9c83/nvidia_cublas_cu12-12.6.4.1-py3-none-win_amd64.whl",
+    "sha": "9e4fa264f4d8a4eb0cdbd34beadc029f453b3bafae02401e999cf3d5a5af75f8",
+    "size": 434535301,
+    "extract": {
+     "nvidia/cublas/bin/cublas64_12.dll": [
+      "bin/cublas64_12.dll",
+      "01d8172b25d8e2d2cb6a276e76e719f5908c6124f484c8c8ca310fbe7b6634f3",
+      104883712
+     ],
+     "nvidia/cublas/bin/cublasLt64_12.dll": [
+      "bin/cublasLt64_12.dll",
+      "0d59d264782cec2782b9ac72483e53c9ba485a9d3a1e19b34071a17b8152102e",
+      531812352
+     ],
+     "nvidia/cublas/bin/nvblas64_12.dll": [
+      "bin/nvblas64_12.dll",
+      "73456c112c896de801cada356312114ab301bbe7370f8a0208789c58875a7f64",
+      331776
+     ],
+     "nvidia_cublas_cu12-12.6.4.1.dist-info/License.txt": [
+      "nvidia_cublas_cu12-12.6.4.1.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/fa/76/4c80fa138333cc975743fd0687a745fccb30d167f906f13c1c7f9a85e5ea/nvidia_cuda_runtime_cu12-12.6.77-py3-none-win_amd64.whl",
+    "sha": "86c58044c824bf3c173c49a2dbc7a6c8b53cb4e4dca50068be0bf64e9dab3f7f",
+    "size": 891773,
+    "extract": {
+     "nvidia/cuda_runtime/bin/cudart64_12.dll": [
+      "bin/cudart64_12.dll",
+      "d954ca542b3b6bcf03cc2b798a7d00051501cf734ca751050e986af505cf9dad",
+      556544
+     ],
+     "nvidia_cuda_runtime_cu12-12.6.77.dist-info/License.txt": [
+      "nvidia_cuda_runtime_cu12-12.6.77.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   }
+  ],
+  "license": "见上游包内许可",
+  "languages": [],
+  "devices": [],
+  "context": null,
+  "output": null
+ },
+ "ort311": {
+  "name": "ONNX · CUDA 12 / cuDNN 9",
+  "engine": "runtime",
+  "version": "2.0.4-cp311",
+  "precision": "",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-wheels/resolve/5a9479cfc15686923ce28136f5871bc1f7d2707b/cuda/2.0.4/sherpa_onnx-2.0.4+cuda12.cudnn9-cp311-cp311-win_amd64.whl",
+    "sha": "228c5ab4e9eb62a2a2aefebecda4d073ce1f5fa6b32aa6c075a2e3d00c47593e",
+    "size": 214654572,
+    "extract": {
+     "sherpa_onnx/__init__.py": [
+      "sherpa_onnx/__init__.py",
+      "1951c5748bb36bed14da7c82709a2ff47e80786824f970f501991d4a4f7f03d5",
+      3280
+     ],
+     "sherpa_onnx/cli.py": [
+      "sherpa_onnx/cli.py",
+      "20f6334fb83217f0c6771206600dcfbe38855d36e8d58266db24e355fd6354a0",
+      3822
+     ],
+     "sherpa_onnx/display.py": [
+      "sherpa_onnx/display.py",
+      "be8bd6bf4bc06f16350f5df172215dfb172881ea7ba6b15f7e8d4283b1a71495",
+      2018
+     ],
+     "sherpa_onnx/keyword_spotter.py": [
+      "sherpa_onnx/keyword_spotter.py",
+      "beb8a97776d236472ec8e002fc17b56c400346a35cf6ab0df003b4e936634dab",
+      9808
+     ],
+     "sherpa_onnx/offline_recognizer.py": [
+      "sherpa_onnx/offline_recognizer.py",
+      "ebb89bde0495e2e62a545d20d5406df320857fd46c40c883f8616abf852a6b90",
+      75655
+     ],
+     "sherpa_onnx/online_recognizer.py": [
+      "sherpa_onnx/online_recognizer.py",
+      "5cb282542defee8747d9346fbc0bcf6f4f6daac90b741fdf386295822d115352",
+      49106
+     ],
+     "sherpa_onnx/utils.py": [
+      "sherpa_onnx/utils.py",
+      "251309d8b41fe8d2baa1dbf4ac6edf4fc6ac1fa65a9e3ab7638c41bf0951eae0",
+      6783
+     ],
+     "sherpa_onnx/lib/_sherpa_onnx.cp311-win_amd64.pyd": [
+      "sherpa_onnx/lib/_sherpa_onnx.cp311-win_amd64.pyd",
+      "ae3855d0973f6c9882bfe07522bf51337be970015da8bbd8f69775bc03a22f37",
+      7147008
+     ],
+     "sherpa_onnx/lib/onnxruntime.dll": [
+      "sherpa_onnx/lib/onnxruntime.dll",
+      "3b46571d12a9567791a42a2b2967a79c4e2e957aacdba09a2ddb4fb391707baa",
+      14430752
+     ],
+     "sherpa_onnx/lib/onnxruntime_providers_cuda.dll": [
+      "sherpa_onnx/lib/onnxruntime_providers_cuda.dll",
+      "ce1c698cae708fd4ed9ab36eddf256213df40779d0806d20f32132c5d422da72",
+      275606552
+     ],
+     "sherpa_onnx/lib/onnxruntime_providers_shared.dll": [
+      "sherpa_onnx/lib/onnxruntime_providers_shared.dll",
+      "1bcbad19d14bc8395c1422c752e9e4cdd79e316e2582cdcd767bb8f500cdae99",
+      22040
+     ],
+     "sherpa_onnx/lib/onnxruntime_providers_tensorrt.dll": [
+      "sherpa_onnx/lib/onnxruntime_providers_tensorrt.dll",
+      "f22e863b26a69d30004ebb2157a06d9581fa593c74463b2991ba720a3be33608",
+      833048
+     ],
+     "sherpa_onnx/lib/sherpa-onnx-c-api.dll": [
+      "sherpa_onnx/lib/sherpa-onnx-c-api.dll",
+      "2ae8e69a9eb0f2eecf20f1f02d9f1e39b608eee12e07f49cb134a9346fb954c9",
+      5912576
+     ],
+     "sherpa_onnx/lib/sherpa-onnx-cxx-api.dll": [
+      "sherpa_onnx/lib/sherpa-onnx-cxx-api.dll",
+      "6027dd0a4341b3e2796a54054b82c693af8b5eb1cab34e927951331c524ef548",
+      849408
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/84/f7/985e9bdbe3e0ac9298fcc8cfa51a392862a46a0ffaccbbd56939b62a9c83/nvidia_cublas_cu12-12.6.4.1-py3-none-win_amd64.whl",
+    "sha": "9e4fa264f4d8a4eb0cdbd34beadc029f453b3bafae02401e999cf3d5a5af75f8",
+    "size": 434535301,
+    "extract": {
+     "nvidia/cublas/bin/cublas64_12.dll": [
+      "bin/cublas64_12.dll",
+      "01d8172b25d8e2d2cb6a276e76e719f5908c6124f484c8c8ca310fbe7b6634f3",
+      104883712
+     ],
+     "nvidia/cublas/bin/cublasLt64_12.dll": [
+      "bin/cublasLt64_12.dll",
+      "0d59d264782cec2782b9ac72483e53c9ba485a9d3a1e19b34071a17b8152102e",
+      531812352
+     ],
+     "nvidia/cublas/bin/nvblas64_12.dll": [
+      "bin/nvblas64_12.dll",
+      "73456c112c896de801cada356312114ab301bbe7370f8a0208789c58875a7f64",
+      331776
+     ],
+     "nvidia_cublas_cu12-12.6.4.1.dist-info/License.txt": [
+      "nvidia_cublas_cu12-12.6.4.1.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/0c/f7/472414aee887d626373d0b2140a59ac4308e3eaed815060e5410fc83305a/nvidia_cuda_nvrtc_cu12-12.6.85-py3-none-win_amd64.whl",
+    "sha": "a419e2c95e75b88b602f8bb66f82a6c5651e8475a509841c958486b1b71510bf",
+    "size": 39026436,
+    "extract": {
+     "nvidia/cuda_nvrtc/bin/nvrtc-builtins64_126.dll": [
+      "bin/nvrtc-builtins64_126.dll",
+      "49b2d9298a97425f32bd74767ed784d702c2831a132459e254b49144ecf23c02",
+      5345792
+     ],
+     "nvidia/cuda_nvrtc/bin/nvrtc64_120_0.alt.dll": [
+      "bin/nvrtc64_120_0.alt.dll",
+      "aeec38166605a19898caaf238ba9afeccaa7954760f324362be7f052aa3da0d6",
+      45926912
+     ],
+     "nvidia/cuda_nvrtc/bin/nvrtc64_120_0.dll": [
+      "bin/nvrtc64_120_0.dll",
+      "01700cdf0f7f566439260201a8b7ee57f914b56f639770f83feb0d1f2a078567",
+      45865984
+     ],
+     "nvidia_cuda_nvrtc_cu12-12.6.85.dist-info/License.txt": [
+      "nvidia_cuda_nvrtc_cu12-12.6.85.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/fa/76/4c80fa138333cc975743fd0687a745fccb30d167f906f13c1c7f9a85e5ea/nvidia_cuda_runtime_cu12-12.6.77-py3-none-win_amd64.whl",
+    "sha": "86c58044c824bf3c173c49a2dbc7a6c8b53cb4e4dca50068be0bf64e9dab3f7f",
+    "size": 891773,
+    "extract": {
+     "nvidia/cuda_runtime/bin/cudart64_12.dll": [
+      "bin/cudart64_12.dll",
+      "d954ca542b3b6bcf03cc2b798a7d00051501cf734ca751050e986af505cf9dad",
+      556544
+     ],
+     "nvidia_cuda_runtime_cu12-12.6.77.dist-info/License.txt": [
+      "nvidia_cuda_runtime_cu12-12.6.77.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/b6/b2/3f60d15f037fa5419d9d7f788b100ef33ea913ae5315c87ca6d6fa606c35/nvidia_cudnn_cu12-9.5.1.17-py3-none-win_amd64.whl",
+    "sha": "d7af0f8a4f3b4b9dbb3122f2ef553b45694ed9c384d5a75bab197b8eefb79ab8",
+    "size": 565440743,
+    "extract": {
+     "nvidia/cudnn/bin/cudnn64_9.dll": [
+      "bin/cudnn64_9.dll",
+      "74e75e305215729e6d729cea076e3355fa4325e2c58cc754995deb9af39bde03",
+      265784
+     ],
+     "nvidia/cudnn/bin/cudnn_adv64_9.dll": [
+      "bin/cudnn_adv64_9.dll",
+      "a7b164ca30da6402cb631d50ac064de486570f2097dce006eee2a5fb9af115b3",
+      243946040
+     ],
+     "nvidia/cudnn/bin/cudnn_cnn64_9.dll": [
+      "bin/cudnn_cnn64_9.dll",
+      "e3d5d35dbf36a0a5f17276184aa5eda16accb4c9d592ae43920a9b61c8d255e7",
+      4002344
+     ],
+     "nvidia/cudnn/bin/cudnn_engines_precompiled64_9.dll": [
+      "bin/cudnn_engines_precompiled64_9.dll",
+      "4f35c4e410a073bd2c907a20d4466f1266c7379938efb945d76143048b04e0ca",
+      425201704
+     ],
+     "nvidia/cudnn/bin/cudnn_engines_runtime_compiled64_9.dll": [
+      "bin/cudnn_engines_runtime_compiled64_9.dll",
+      "91d8d2cbef9998fb5ea783c3a329a44f05189315972d56182461d4ef8463a6ca",
+      18103864
+     ],
+     "nvidia/cudnn/bin/cudnn_graph64_9.dll": [
+      "bin/cudnn_graph64_9.dll",
+      "d09796da7e240c463aab0e05cc70ba2a34debc790f9f0ad3b6a4c867dbcd3d3c",
+      2102824
+     ],
+     "nvidia/cudnn/bin/cudnn_heuristic64_9.dll": [
+      "bin/cudnn_heuristic64_9.dll",
+      "015608df93c01789765d3a79908e2b2aece09260b6c2e77758a4a0b83fc846d4",
+      48084520
+     ],
+     "nvidia/cudnn/bin/cudnn_ops64_9.dll": [
+      "bin/cudnn_ops64_9.dll",
+      "8c2c39120cc20ecf23559963b94c5e259f49c3b97db4dce43b1bf401337f75d9",
+      107492904
+     ],
+     "nvidia_cudnn_cu12-9.5.1.17.dist-info/License.txt": [
+      "nvidia_cudnn_cu12-9.5.1.17.dist-info/License.txt",
+      "49cf79bdb35734b52fe6203013b3bd759f81e998cd32aa2c65c51db9a88c61d2",
+      18174
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/b4/38/36fd800cec8f6e89b7c1576edaaf8076e69ec631644cdbc1b5f2e2b5a9df/nvidia_cufft_cu12-11.3.0.4-py3-none-win_amd64.whl",
+    "sha": "6048ebddfb90d09d2707efb1fd78d4e3a77cb3ae4dc60e19aab6be0ece2ae464",
+    "size": 199356881,
+    "extract": {
+     "nvidia/cufft/bin/cufft64_11.dll": [
+      "bin/cufft64_11.dll",
+      "cf3fdfe46470f694f9a1a6895ea2deb57d49059d08acfe5e12769ab3fcdc5320",
+      277351424
+     ],
+     "nvidia/cufft/bin/cufftw64_11.dll": [
+      "bin/cufftw64_11.dll",
+      "07a6b785dbc1e3da5405a36599528f9ab7498ab4cd345a396d90aa0e4216a0c7",
+      163328
+     ],
+     "nvidia_cufft_cu12-11.3.0.4.dist-info/License.txt": [
+      "nvidia_cufft_cu12-11.3.0.4.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   }
+  ],
+  "license": "见上游包内许可",
+  "languages": [],
+  "devices": [],
+  "context": null,
+  "output": null
+ },
+ "ort310": {
+  "name": "ONNX · CUDA 12 / cuDNN 9",
+  "engine": "runtime",
+  "version": "2.0.4-cp310",
+  "precision": "",
+  "limit": 15,
+  "files": [
+   {
+    "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-wheels/resolve/5a9479cfc15686923ce28136f5871bc1f7d2707b/cuda/2.0.4/sherpa_onnx-2.0.4+cuda12.cudnn9-cp310-cp310-win_amd64.whl",
+    "sha": "3a458721718684eee443394a1d4fa6d8a46e075fc8820b43d88297705bf67662",
+    "size": 214653006,
+    "extract": {
+     "sherpa_onnx/__init__.py": [
+      "sherpa_onnx/__init__.py",
+      "1951c5748bb36bed14da7c82709a2ff47e80786824f970f501991d4a4f7f03d5",
+      3280
+     ],
+     "sherpa_onnx/cli.py": [
+      "sherpa_onnx/cli.py",
+      "20f6334fb83217f0c6771206600dcfbe38855d36e8d58266db24e355fd6354a0",
+      3822
+     ],
+     "sherpa_onnx/display.py": [
+      "sherpa_onnx/display.py",
+      "be8bd6bf4bc06f16350f5df172215dfb172881ea7ba6b15f7e8d4283b1a71495",
+      2018
+     ],
+     "sherpa_onnx/keyword_spotter.py": [
+      "sherpa_onnx/keyword_spotter.py",
+      "beb8a97776d236472ec8e002fc17b56c400346a35cf6ab0df003b4e936634dab",
+      9808
+     ],
+     "sherpa_onnx/offline_recognizer.py": [
+      "sherpa_onnx/offline_recognizer.py",
+      "ebb89bde0495e2e62a545d20d5406df320857fd46c40c883f8616abf852a6b90",
+      75655
+     ],
+     "sherpa_onnx/online_recognizer.py": [
+      "sherpa_onnx/online_recognizer.py",
+      "5cb282542defee8747d9346fbc0bcf6f4f6daac90b741fdf386295822d115352",
+      49106
+     ],
+     "sherpa_onnx/utils.py": [
+      "sherpa_onnx/utils.py",
+      "251309d8b41fe8d2baa1dbf4ac6edf4fc6ac1fa65a9e3ab7638c41bf0951eae0",
+      6783
+     ],
+     "sherpa_onnx/lib/_sherpa_onnx.cp310-win_amd64.pyd": [
+      "sherpa_onnx/lib/_sherpa_onnx.cp310-win_amd64.pyd",
+      "93a94571f9583a6203e7a73d57f2a0fac50fb4a82cd12eda49400623b8327609",
+      7145472
+     ],
+     "sherpa_onnx/lib/onnxruntime.dll": [
+      "sherpa_onnx/lib/onnxruntime.dll",
+      "3b46571d12a9567791a42a2b2967a79c4e2e957aacdba09a2ddb4fb391707baa",
+      14430752
+     ],
+     "sherpa_onnx/lib/onnxruntime_providers_cuda.dll": [
+      "sherpa_onnx/lib/onnxruntime_providers_cuda.dll",
+      "ce1c698cae708fd4ed9ab36eddf256213df40779d0806d20f32132c5d422da72",
+      275606552
+     ],
+     "sherpa_onnx/lib/onnxruntime_providers_shared.dll": [
+      "sherpa_onnx/lib/onnxruntime_providers_shared.dll",
+      "1bcbad19d14bc8395c1422c752e9e4cdd79e316e2582cdcd767bb8f500cdae99",
+      22040
+     ],
+     "sherpa_onnx/lib/onnxruntime_providers_tensorrt.dll": [
+      "sherpa_onnx/lib/onnxruntime_providers_tensorrt.dll",
+      "f22e863b26a69d30004ebb2157a06d9581fa593c74463b2991ba720a3be33608",
+      833048
+     ],
+     "sherpa_onnx/lib/sherpa-onnx-c-api.dll": [
+      "sherpa_onnx/lib/sherpa-onnx-c-api.dll",
+      "15b0af7902e280053a63b53b60e15de4015171d5e48b8c33e3cda19a3810f625",
+      5912576
+     ],
+     "sherpa_onnx/lib/sherpa-onnx-cxx-api.dll": [
+      "sherpa_onnx/lib/sherpa-onnx-cxx-api.dll",
+      "074617af715527796fb107f7a8f91469867e0bb68374d7c583d6698473128b84",
+      849408
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/84/f7/985e9bdbe3e0ac9298fcc8cfa51a392862a46a0ffaccbbd56939b62a9c83/nvidia_cublas_cu12-12.6.4.1-py3-none-win_amd64.whl",
+    "sha": "9e4fa264f4d8a4eb0cdbd34beadc029f453b3bafae02401e999cf3d5a5af75f8",
+    "size": 434535301,
+    "extract": {
+     "nvidia/cublas/bin/cublas64_12.dll": [
+      "bin/cublas64_12.dll",
+      "01d8172b25d8e2d2cb6a276e76e719f5908c6124f484c8c8ca310fbe7b6634f3",
+      104883712
+     ],
+     "nvidia/cublas/bin/cublasLt64_12.dll": [
+      "bin/cublasLt64_12.dll",
+      "0d59d264782cec2782b9ac72483e53c9ba485a9d3a1e19b34071a17b8152102e",
+      531812352
+     ],
+     "nvidia/cublas/bin/nvblas64_12.dll": [
+      "bin/nvblas64_12.dll",
+      "73456c112c896de801cada356312114ab301bbe7370f8a0208789c58875a7f64",
+      331776
+     ],
+     "nvidia_cublas_cu12-12.6.4.1.dist-info/License.txt": [
+      "nvidia_cublas_cu12-12.6.4.1.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/0c/f7/472414aee887d626373d0b2140a59ac4308e3eaed815060e5410fc83305a/nvidia_cuda_nvrtc_cu12-12.6.85-py3-none-win_amd64.whl",
+    "sha": "a419e2c95e75b88b602f8bb66f82a6c5651e8475a509841c958486b1b71510bf",
+    "size": 39026436,
+    "extract": {
+     "nvidia/cuda_nvrtc/bin/nvrtc-builtins64_126.dll": [
+      "bin/nvrtc-builtins64_126.dll",
+      "49b2d9298a97425f32bd74767ed784d702c2831a132459e254b49144ecf23c02",
+      5345792
+     ],
+     "nvidia/cuda_nvrtc/bin/nvrtc64_120_0.alt.dll": [
+      "bin/nvrtc64_120_0.alt.dll",
+      "aeec38166605a19898caaf238ba9afeccaa7954760f324362be7f052aa3da0d6",
+      45926912
+     ],
+     "nvidia/cuda_nvrtc/bin/nvrtc64_120_0.dll": [
+      "bin/nvrtc64_120_0.dll",
+      "01700cdf0f7f566439260201a8b7ee57f914b56f639770f83feb0d1f2a078567",
+      45865984
+     ],
+     "nvidia_cuda_nvrtc_cu12-12.6.85.dist-info/License.txt": [
+      "nvidia_cuda_nvrtc_cu12-12.6.85.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/fa/76/4c80fa138333cc975743fd0687a745fccb30d167f906f13c1c7f9a85e5ea/nvidia_cuda_runtime_cu12-12.6.77-py3-none-win_amd64.whl",
+    "sha": "86c58044c824bf3c173c49a2dbc7a6c8b53cb4e4dca50068be0bf64e9dab3f7f",
+    "size": 891773,
+    "extract": {
+     "nvidia/cuda_runtime/bin/cudart64_12.dll": [
+      "bin/cudart64_12.dll",
+      "d954ca542b3b6bcf03cc2b798a7d00051501cf734ca751050e986af505cf9dad",
+      556544
+     ],
+     "nvidia_cuda_runtime_cu12-12.6.77.dist-info/License.txt": [
+      "nvidia_cuda_runtime_cu12-12.6.77.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/b6/b2/3f60d15f037fa5419d9d7f788b100ef33ea913ae5315c87ca6d6fa606c35/nvidia_cudnn_cu12-9.5.1.17-py3-none-win_amd64.whl",
+    "sha": "d7af0f8a4f3b4b9dbb3122f2ef553b45694ed9c384d5a75bab197b8eefb79ab8",
+    "size": 565440743,
+    "extract": {
+     "nvidia/cudnn/bin/cudnn64_9.dll": [
+      "bin/cudnn64_9.dll",
+      "74e75e305215729e6d729cea076e3355fa4325e2c58cc754995deb9af39bde03",
+      265784
+     ],
+     "nvidia/cudnn/bin/cudnn_adv64_9.dll": [
+      "bin/cudnn_adv64_9.dll",
+      "a7b164ca30da6402cb631d50ac064de486570f2097dce006eee2a5fb9af115b3",
+      243946040
+     ],
+     "nvidia/cudnn/bin/cudnn_cnn64_9.dll": [
+      "bin/cudnn_cnn64_9.dll",
+      "e3d5d35dbf36a0a5f17276184aa5eda16accb4c9d592ae43920a9b61c8d255e7",
+      4002344
+     ],
+     "nvidia/cudnn/bin/cudnn_engines_precompiled64_9.dll": [
+      "bin/cudnn_engines_precompiled64_9.dll",
+      "4f35c4e410a073bd2c907a20d4466f1266c7379938efb945d76143048b04e0ca",
+      425201704
+     ],
+     "nvidia/cudnn/bin/cudnn_engines_runtime_compiled64_9.dll": [
+      "bin/cudnn_engines_runtime_compiled64_9.dll",
+      "91d8d2cbef9998fb5ea783c3a329a44f05189315972d56182461d4ef8463a6ca",
+      18103864
+     ],
+     "nvidia/cudnn/bin/cudnn_graph64_9.dll": [
+      "bin/cudnn_graph64_9.dll",
+      "d09796da7e240c463aab0e05cc70ba2a34debc790f9f0ad3b6a4c867dbcd3d3c",
+      2102824
+     ],
+     "nvidia/cudnn/bin/cudnn_heuristic64_9.dll": [
+      "bin/cudnn_heuristic64_9.dll",
+      "015608df93c01789765d3a79908e2b2aece09260b6c2e77758a4a0b83fc846d4",
+      48084520
+     ],
+     "nvidia/cudnn/bin/cudnn_ops64_9.dll": [
+      "bin/cudnn_ops64_9.dll",
+      "8c2c39120cc20ecf23559963b94c5e259f49c3b97db4dce43b1bf401337f75d9",
+      107492904
+     ],
+     "nvidia_cudnn_cu12-9.5.1.17.dist-info/License.txt": [
+      "nvidia_cudnn_cu12-9.5.1.17.dist-info/License.txt",
+      "49cf79bdb35734b52fe6203013b3bd759f81e998cd32aa2c65c51db9a88c61d2",
+      18174
+     ]
+    }
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/b4/38/36fd800cec8f6e89b7c1576edaaf8076e69ec631644cdbc1b5f2e2b5a9df/nvidia_cufft_cu12-11.3.0.4-py3-none-win_amd64.whl",
+    "sha": "6048ebddfb90d09d2707efb1fd78d4e3a77cb3ae4dc60e19aab6be0ece2ae464",
+    "size": 199356881,
+    "extract": {
+     "nvidia/cufft/bin/cufft64_11.dll": [
+      "bin/cufft64_11.dll",
+      "cf3fdfe46470f694f9a1a6895ea2deb57d49059d08acfe5e12769ab3fcdc5320",
+      277351424
+     ],
+     "nvidia/cufft/bin/cufftw64_11.dll": [
+      "bin/cufftw64_11.dll",
+      "07a6b785dbc1e3da5405a36599528f9ab7498ab4cd345a396d90aa0e4216a0c7",
+      163328
+     ],
+     "nvidia_cufft_cu12-11.3.0.4.dist-info/License.txt": [
+      "nvidia_cufft_cu12-11.3.0.4.dist-info/License.txt",
+      "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+      59262
+     ]
+    }
+   }
+  ],
+  "license": "见上游包内许可",
+  "languages": [],
+  "devices": [],
+  "context": null,
+  "output": null
+ }
+}
