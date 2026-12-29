@@ -10,7 +10,7 @@ try:
     if os.name == "nt":
         # 双击 .pyw 或使用旧快捷方式时，Windows 可能先调用系统 Python。
         script = Path(__file__).resolve()
-        bundled = script.parent / ".lab" / "rc1-runtime"
+        bundled = script.parent / ".venv" / "Scripts"
         if (bundled / "pythonw.exe").is_file() and (bundled / "python.exe").is_file():
             if Path(sys.executable).parent.resolve() != bundled.resolve():
                 env = os.environ.copy()

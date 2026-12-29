@@ -51,11 +51,13 @@ class Appearance(TestCase):
             self.assertEqual(a.input.tag_cget("bad", "background"), theme.colors.BAD)
             self.assertEqual(a.appearance.style.lookup("Treeview", "background"), theme.colors.PAPER)
             self.assertEqual(theme.preferences()["theme"], mode)
-        self.control("宽松").invoke()
-        self.root.update()
-        self.assertEqual(int(reader.text["spacing2"]), theme.SPACING["宽松"])
-        reader.resize(1)
-        self.assertEqual(theme.preferences()["size"], 13)
+        self.assertEqual(set(theme.preferences()), {"theme", "fold"})
+        for caption in ("队列密度", "阅读行距", "阅读字号", "记住窗口大小和最大化状态"):
+            with self.assertRaises(StopIteration):
+                self.control(caption)
+        self.control("关于与帮助").invoke()
+        with self.assertRaises(StopIteration):
+            self.control("Ctrl + L")
         a.back()
         self.assertEqual(a.selected(), job)
         self.assertEqual(a.input.get("1.0", "end-1c"), experience.URL)
@@ -114,6 +116,77 @@ class Appearance(TestCase):
         self.assertFalse(a.card.winfo_manager())
         self.assertFalse(a.batch_custom)
 
+    @patch("scribe.center.request_install")
+    def test_model_library(self, install):
+        center.center(self.app, "模型与组件")
+        self.root.update()
+        table = next(w for w in descendants(self.app.page) if isinstance(w, ttk.Treeview))
+        self.assertEqual(table.get_children(), model.MODELS)
+        self.control("运行组件").invoke()
+        self.root.update()
+        self.assertEqual(table.get_children(), model.COMPONENTS)
+        self.control("返回模型").invoke()
+        folder = self.folder/"external"
+        folder.mkdir()
+        for name in model.expected("sense"):
+            (folder/name).write_bytes(b"sample")
+        with patch("scribe.library.filedialog.askdirectory", return_value=str(folder)):
+            self.control("导入文件夹").invoke()
+            self.assertEqual(install.call_args.args[1:], ("sense", []))
+            self.assertEqual(install.call_args.kwargs["link"], str(folder.resolve()))
+            self.control("从链接下载").invoke()
+            entry = next(w for w in descendants(self.app.page)
+                         if type(w) is ttk.Entry and w.winfo_manager())
+            entry.insert(0, model.CAT["q06"]["files"][0]["url"])
+            self.control("检查链接").invoke()
+            self.assertEqual(install.call_args.args[1:], ("q06", ["q06"]))
+        self.assertFalse(any(isinstance(x, tk.Toplevel) for x in descendants(self.root)))
+
+    @patch("scribe.center.request_install")
+    @patch("scribe.library.invoke")
+    def test_leave_link_check_ignores_late_result(self, lookup, install):
+        import threading
+        gate = threading.Event()
+        finished = threading.Event()
+        def lookup_weight(task, job, update):
+            gate.wait(3)
+            finished.set()
+            return {"info": {"key": "g06", "source": model.CAT["g06"]["files"][0]}}
+        lookup.side_effect = lookup_weight
+        self.root.geometry("+15000+15000")
+        self.root.deiconify()
+        center.center(self.app, "模型与组件")
+        self.control("从链接下载").invoke()
+        self.root.update()
+        entry = next(w for w in descendants(self.app.page) if type(w) is ttk.Entry)
+        entry.insert(0, "https://huggingface.co/example/repo/blob/main/Qwen3-ASR-0.6B-Q8_0.gguf")
+        self.control("检查链接").invoke()
+        self.control("常规与外观").invoke()
+        self.root.update()
+        gate.set()
+        self.assertTrue(finished.wait(2))
+        self.root.after(250, self.root.quit)
+        self.root.mainloop()
+        self.assertEqual(str(entry["state"]), "normal")
+        install.assert_not_called()
+
+    def test_window_and_copy(self):
+        a = self.app
+        self.root.geometry("+15000+15000")
+        self.root.deiconify()
+        self.root.update()
+        self.assertEqual((self.root.winfo_width(), self.root.winfo_height()), self.root.minsize())
+        job = Job(1, experience.URL, self.folder, {}, stage="失败", title="自建文稿", error="完整错误信息")
+        a.add(job)
+        a.select(job.uid)
+        self.root.update()
+        with patch("scribe.widgets.copy_text") as copy:
+            a.detail.event_generate("<<Copy>>")
+            self.assertEqual(copy.call_args.args[1], job.error)
+            a.tree.event_generate("<<Copy>>")
+            self.assertIn(job.title, copy.call_args.args[1])
+            self.assertEqual(copy.call_args.args[1].split("\t")[-1], "失败")
+
     def test_whole_row_and_geometry(self):
         a = self.app
         self.root.geometry("765x610+15000+15000")
@@ -121,11 +194,11 @@ class Appearance(TestCase):
         self.root.update()
         center.center(a)
         self.root.update()
-        self.control("队列密度").event_generate("<Button-1>")
+        self.control("应用主题").event_generate("<Button-1>")
         self.root.update()
-        self.assertEqual(theme.preferences()["density"], "紧凑")
+        self.assertEqual(theme.preferences()["theme"], "浅色")
         self.control("恢复本页默认值").invoke()
-        self.assertEqual(theme.preferences()["density"], "舒适")
+        self.assertEqual(theme.preferences()["theme"], "跟随系统")
         a.back()
         job = Job(1, experience.URL, self.folder, {}, stage="已取消")
         a.add(job)

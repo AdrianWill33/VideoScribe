@@ -8,14 +8,15 @@ from pathlib import Path
 from statistics import median
 from urllib.parse import urlsplit
 from . import PACKAGES
-from .theme import FONT, colors as c, THEMES, DENSITIES, SPACING, DEFAULTS
-from .widgets import row, button, label
+from .theme import FONT, colors as c, THEMES, DEFAULTS
+from .widgets import row, button, label, theme_preview
 from .document import Problem
 from .jobs import Job, invoke
 from .devices import drivers, nvidia
-from .model import (CAT, CUSTOM, MODELS, COMPONENTS, MODEL, HOME, ORT, available, change, defaults,
-                    locations, settings, sizes, title, compatible, stamp, identify, remove, component)
+from .model import (CAT, CUSTOM, MODELS, COMPONENTS, HOME, ORT, available, change, defaults,
+                    locations, settings, sizes, title, compatible, component)
 from .assets import package_keys, storage
+from .library import model_library
 
 
 def clickable_row(box, action):
@@ -116,7 +117,7 @@ def options(app,job=None,new=False):
     button(body,"另存新版本" if new else "应用本项并排队" if job else "应用到本批",apply,True).pack(anchor="e",pady=12)
 
 
-def request_install(app,key,keys,link=None,migrate=None,device="cpu"):
+def request_install(app,key,keys,link=None,migrate=None,device="cpu",source=None):
     if app.install_id:
         app.select(app.install_id)
         return
@@ -126,15 +127,24 @@ def request_install(app,key,keys,link=None,migrate=None,device="cpu"):
              and (component(key,j.config["device"]) in ("",*keys) or available(component(key,j.config["device"]),locations()))]
     summary=[]
     for k in keys:
-        size,used,peak=sizes(k)
-        hosts="、".join(sorted({urlsplit(f["url"]).hostname for f in CAT[k]["files"]}))
-        summary.append(f"{title(k)}  ·  {CAT[k]['version']}\n{hosts}    下载 {0 if migrate else size/1e6:.1f} MB，安装 {used/1e6:.0f} MB，峰值 {peak/1e9:.2f} GB\n{storage(k,cfg)}")
-    if link:summary.append(f"只读关联你信任的模型目录，不删除原文件。\n{link}")
+        weight = source if key == k else None
+        size, used, peak = sizes(k, weight)
+        if weight:
+            hosts = weight["url"] + "\nSHA-256  " + weight["sha"]
+            version = "第三方权重，请确认信任发布者并核对许可"
+        else:
+            hosts = "、".join(sorted({urlsplit(f["url"]).hostname for f in CAT[k]["files"]}))
+            version = CAT[k]["version"]
+        summary.append(f"{title(k)}  ·  {version}\n{hosts}\n下载 {0 if migrate else size/1e6:.1f} MB，安装 {used/1e6:.0f} MB，峰值 {peak/1e9:.2f} GB\n{storage(k,cfg)}")
+    if link:
+        summary.append(f"只读关联你信任的模型目录，不删除原文件。\n{link}")
+    if key in MODELS and (link or key in keys) and key in locations():
+        summary.append("自检通过后将启用新模型。原文件保留。")
     if waiting:
         summary.append("安装通过后继续以下任务，已取消的除外\n"+"、".join(f"#{j.uid} {j.title[:12]}" for j in waiting[:10])+f"  共 {len(waiting)} 项")
     summary.append("取消安装不影响字幕任务。仅在本机使用自建语音自检。")
     if not messagebox.askokcancel("确认安装或自检   ·   "+title(key),"\n\n".join(summary),parent=app.root):return
-    cfg.update(asset=key,keys=keys,link=link,migrate=migrate,check_device=device,resume=[j.token for j in waiting])
+    cfg.update(asset=key,keys=keys,link=link,migrate=migrate,source=source,check_device=device,resume=[j.token for j in waiting])
     app.background(cfg,"安装与自检 · "+title(key))
 
 
@@ -189,16 +199,19 @@ def display_settings(app, body):
 
     def choices(key, name, items):
         line = row(body, pady=9)
-        label(line, name, 10, c.INK, True).pack(side="left")
+        label(line, name, 10, c.INK, True).pack(anchor="w", pady=(0, 10))
         values[key] = tk.StringVar(body)
         buttons = {}
-        for item in reversed(items):
-            control = tk.Radiobutton(line, text=str(item), variable=values[key], value=item,
+        for item in items:
+            preview = theme_preview(line, item, app.scale)
+            control = tk.Radiobutton(line, text=item, variable=values[key], value=item,
+                           image=preview, compound="top",
                            command=lambda k=key, v=item: apply(**{k:v}), indicatoron=False,
                            selectcolor=c.TINT, bg=c.FIELD, activebackground=c.TINT,
                            fg=c.INK, activeforeground=c.TEAL, bd=0, padx=12, pady=7,
                            relief="flat", cursor="hand2")
-            control.pack(side="right", padx=2)
+            control.image = preview
+            control.pack(side="left", padx=(0, 10))
             buttons[item] = control
         sequence = list(items)
         def advance(event):
@@ -207,23 +220,13 @@ def display_settings(app, body):
         clickable_row(line, advance)
 
     choices("theme", "应用主题", THEMES)
-    choices("density", "队列密度", DENSITIES)
-    choices("spacing", "阅读行距", SPACING)
-    values["size"] = tk.IntVar(body)
-    line = row(body, pady=8)
-    label(line, "阅读字号", 10, c.INK, True).pack(side="left")
-    size = ttk.Combobox(line, width=5, state="readonly", textvariable=values["size"],
-                        values=list(range(9, 24)))
-    size.pack(side="right")
-    open_on_row(line, size)
-    size.bind("<<ComboboxSelected>>", lambda e: apply(size=values["size"].get()))
-    for key, name in (("remember","记住窗口大小和最大化状态"), ("fold","提交后收起输入区")):
-        var = values[key] = tk.BooleanVar(body)
-        tk.Checkbutton(body, text=name, variable=var, anchor="w", bg=c.PAPER, fg=c.INK,
-                       activebackground=c.FIELD, activeforeground=c.INK, selectcolor=c.PAPER,
-                       cursor="hand2", pady=7, command=lambda k=key: apply(**{k:values[k].get()})).pack(fill="x")
+    tk.Frame(body, bg=c.EDGE, height=1).pack(fill="x", pady=12)
+    var = values["fold"] = tk.BooleanVar(body)
+    tk.Checkbutton(body, text="提交后收起输入区", variable=var, anchor="w", bg=c.PAPER, fg=c.INK,
+                   activebackground=c.FIELD, activeforeground=c.INK, selectcolor=c.PAPER,
+                   cursor="hand2", pady=7, command=lambda: apply(fold=var.get())).pack(fill="x")
     actions = row(body, pady=10)
-    button(actions, "恢复本页默认值", lambda: apply(**DEFAULTS), small=True).pack(side="right")
+    button(actions, "恢复本页默认值", lambda: apply(**DEFAULTS), small=True, flat=True).pack(side="right")
     error = label(actions, "", 9, c.WARN)
     error.pack(side="left")
     body.sync = sync
@@ -260,11 +263,6 @@ def center(app, tab="常规与外观"):
     label(about, "VideoScribe  2.0 RC1    /    Windows x64", 11, c.INK, True).pack(anchor="w",pady=8)
     label(about, "优先使用原声字幕，语音识别在本机完成。队列仅保留在本次会话。", 9,
           c.MUTED, wraplength=450, justify="left").pack(anchor="w",pady=(0,14))
-    for name, keys in (("聚焦输入","Ctrl + L"), ("提交","Ctrl + Enter"), ("打开旧稿","Ctrl + O"),
-                       ("设置","Ctrl + ,"), ("返回","Esc"), ("查找文稿","Ctrl + F")):
-        line = row(about, pady=6)
-        label(line,name).pack(side="left")
-        label(line,keys,10,c.MUTED).pack(side="right")
     cfg = defaults()
     read, _ = picks(capture, cfg)
 
@@ -288,104 +286,7 @@ def center(app, tab="常规与外观"):
     button(bar,"保存默认设置",save_defaults,True,small=True).pack(side="right")
     feedback=label(bar,"",9,c.MUTED)
     feedback.pack(side="left")
-    field=row(main)
-    table=ttk.Treeview(field,columns=("type","name","status"),show="headings",height=4,selectmode="browse")
-    for k,n,b in (("type","分类",68),("name","模型与独立运行组件",240),("status","状态",158)):
-        table.column(k,width=b,minwidth=45)
-        table.heading(k,text=n,anchor="w")
-    scroll=ttk.Scrollbar(field,command=table.yview)
-    scroll.pack(side="right",fill="y")
-    table.configure(yscrollcommand=scroll.set)
-    table.pack(fill="x",pady=5)
-    detail=label(main,"",9,c.MUTED,justify="left")
-    detail.pack(fill="x")
-    detail.bind("<Configure>", lambda e: detail.config(wraplength=max(220, e.width-6)))
-    actions=row(main,pady=5)
-    def refresh():
-        paths=locations()
-        selected=table.selection()
-        rows=sorted((*MODELS,*COMPONENTS),key=lambda k:(k in COMPONENTS,not available(k,paths)))
-        table.delete(*table.get_children())
-        checks=settings().get("checks",{})
-        for k in rows:
-            status="可安装" if k!="sense" else "可关联"
-            if k in paths:
-                if not available(k,paths):status="文件不完整"
-                elif checks.get(k,{}).get("stamp")==stamp(k,paths):status="已安装 · 自检通过"
-                else:status="已有文件 · 待自检"
-            table.insert("","end",iid=k,values=("组件" if k in COMPONENTS else "模型",title(k),status))
-        table.selection_set(selected[0] if selected else rows[0])
-        app.inspect()
-    def action(k,op):
-        paths=locations()
-        loc=paths.get(k)
-        if CUSTOM and identify(Path(CUSTOM))==k and op!="check":
-            messagebox.showinfo("外部指定","当前由 VIDEOSCRIBE_MODEL 指定，请先解除环境变量后重启。",parent=win)
-            return
-        if op=="remove":
-            if app.install_id or any(not j.done or j.stage=="需要模型" for j in app.jobs.values()):
-                messagebox.showinfo("资源使用中","请先处理或取消仍在等待的任务。",parent=win)
-                return
-            owned=loc in settings().get("managed",{})
-            if messagebox.askyesno("移除资源",("卸载已管理的文件" if owned else "仅解除关联，不删除文件")+f"？依赖此资源的转写将不可用。\n{loc}",parent=win):
-                remove(k,loc)
-                refresh()
-            return
-        if op=="associate":
-            loc=filedialog.askdirectory(parent=win,title="只读关联可信模型目录")
-            if not loc:return
-            if identify(Path(loc))!=k:raise Problem("目录内容与当前所选模型不符。")
-        if op=="rollback":loc=settings()["previous"][k]
-        if op=="migrate":request_install(app,k,[k],migrate=loc)
-        elif op in ("associate","rollback"):
-            dep=component(k,"cpu")
-            request_install(app,k,[dep] if dep and not available(dep,paths) else [],link=loc)
-        else:request_install(app,k,package_keys(k,"cpu",paths))
-        if app.install_id:app.back()
-    def picked(e=None):
-        if not table.selection():return
-        k=table.selection()[0]
-        spec=CAT[k]
-        size,use,peak=sizes(k)
-        loc=locations().get(k)
-        usage="轻量候选" if k=="q06" else "质量候选" if k in ("g17","q17") else "跨显卡候选" if k=="g06" else "自备模型" if k=="sense" else "独立组件"
-        detail.config(text=f"{usage}  ·  {spec['version']}  ·  {' / '.join(spec['devices'])}   {spec['license']}\n"+
-                      (f"下载 {size/1e6:.1f} MB  ·  安装 {use/1e6:.0f} MB  ·  峰值 {peak/1e9:.2f} GB" if size else "大小由本地文件决定")+
-                      "\n"+str(loc or storage(k,defaults())))
-        for child in actions.winfo_children():child.destroy()
-        def do(op):
-            try:action(k,op)
-            except (Problem,OSError) as err:messagebox.showerror("无法完成",str(err),parent=win)
-        items=[]
-        if loc or k!="sense":items.append(("自检" if available(k,locations()) else "安装","check"))
-        if k in MODELS:items.append(("关联模型","associate"))
-        owned=loc in settings().get("managed",{})
-        if loc and loc!=str(MODEL) and settings().get("paths",{}).get(k)==loc:
-            items.append(("卸载" if owned else "解除关联","remove"))
-        if owned:items.append(("迁移","migrate"))
-        if k in settings().get("previous",{}):items.append(("回滚","rollback"))
-        for n,op in items:
-            button(actions,n,lambda op=op:do(op),primary=op=="check",small=True).pack(side="left",padx=2)
-        def more():
-            main.pack_forget()
-            view = tk.Frame(content, bg=c.PAPER, padx=15, pady=15)
-            view.pack(fill="both", expand=True)
-            pages["模型与组件"] = view
-            def leave():
-                view.destroy()
-                pages["模型与组件"] = main
-                switch()
-            button(view, "←  模型与组件", leave, small=True).pack(anchor="w")
-            t=tk.Text(view, wrap="char", width=1, bg=c.FIELD, fg=c.INK, bd=0,
-                      font=(FONT,10),padx=14,pady=12)
-            t.pack(fill="both",expand=True,pady=8)
-            t.insert("end",str(loc or storage(k,defaults()))+"\n\n")
-            for f in spec["files"]:
-                t.insert("end",f["url"]+"\nSHA-256  "+f["sha"]+"\n\n")
-            t.config(state="disabled")
-        button(actions,"来源与校验",more,flat=True,small=True).pack(side="right")
-    table.bind("<<TreeviewSelect>>",picked)
-    refresh()
+    model_library(app, main, request_install)
     for k,name in [("archive","归档目录"),("storage","模型目录"),("components","组件目录"),("temp","任务临时目录")]:
         b=row(store,pady=5)
         label(b,name,10,c.INK,True).pack(side="left")

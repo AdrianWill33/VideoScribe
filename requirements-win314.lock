@@ -3,10 +3,9 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
 idna==3.22
 imageio-ffmpeg==0.8.2
-msvc_runtime==14.44.35112
 mutagen==1.48.1
 nodejs-wheel-binaries==24.19.0
-numpy==2.2.6
+numpy==2.6.0
 pycryptodomex==3.24.2
 requests==2.34.2
 sherpa-onnx==2.0.4

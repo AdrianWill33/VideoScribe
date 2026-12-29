@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -140,7 +141,10 @@ def title(key):
     return " ".join(filter(None, (spec["name"], spec["precision"], spec["engine"].upper() if key in MODELS else "")))
 
 
-def sizes(key):
+def sizes(key, source=None):
+    if source:
+        size = checked_source(key, source)["size"]
+        return size, size, size * 2 + 64_000_000
     installed = sum(v[1] or 0 for v in expected(key).values())
     download = sum(f["size"] for f in CAT[key]["files"])
     return download, installed, installed + download + 64_000_000
@@ -155,6 +159,74 @@ def identify(folder):
         if (folder / next(iter(expected(k)))).is_file():
             return k
     return "q06"
+
+
+def local_model(folder):
+    """手动导入按完整目录结构判断，不把任意目录猜成默认模型。"""
+    folder = Path(folder).resolve()
+    matches = []
+    for key in MODELS:
+        if key == "q06" and (folder/"decoder.int8.onnx.data").exists():
+            continue
+        if available(key, {key: str(folder)}):
+            matches.append(key)
+    if len(matches) > 1:
+        raise Problem("目录中有多个模型，请为每个模型选择独立目录。")
+    if not matches:
+        raise Problem("未识别到完整模型。请选择 Qwen3-ASR 或 SenseVoice 的模型目录，保留权重和分词文件。")
+    return matches[0]
+
+
+def catalog_link(url):
+    for key in MODELS:
+        for item in CAT[key]["files"]:
+            if url == item["url"]:
+                return key
+    return None
+
+
+# 只允许取单个权重。用户不能指定解压路径、脚本、运行库或重定向目标。
+GGUF_LINK = re.compile(
+    r"https://huggingface\.co/([\w-]{1,96}/[\w.-]{1,96})/(?:blob|resolve)/"
+    r"(main|[0-9a-f]{40})/(Qwen3-ASR-(0\.6|1\.7)B-Q8_0\.gguf)(?:\?download=true)?", re.ASCII)
+
+
+def checked_source(key, source):
+    if not isinstance(source, dict) or not isinstance(source.get("url"), str):
+        raise Problem("外部权重来源无效。")
+    match = GGUF_LINK.fullmatch(source["url"])
+    if (key not in ("g06", "g17") or not match or match[2] == "main"
+            or match[1].split("/")[1] in (".", "..") or match[3] not in expected(key)
+            or type(source.get("size")) is not int or not 0 < source["size"] <= 4_000_000_000
+            or not isinstance(source.get("sha"), str) or not re.fullmatch("[a-f0-9]{64}", source["sha"])):
+        raise Problem("外部权重的版本、大小或校验信息无效。")
+    return dict(url=source["url"], target=match[3], size=source["size"], sha=source["sha"])
+
+
+def resolve_weight(url):
+    """只读公开仓库元数据。安装前将 main 固定为具体提交和 LFS 摘要。"""
+    from .network import read_small, retry
+    match = GGUF_LINK.fullmatch(url)
+    if not match or match[1].split("/")[1] in (".", ".."):
+        raise Problem("请粘贴内置模型的来源链接，或 Hugging Face 上受支持的 Qwen3-ASR GGUF 文件链接。")
+    repo, ref, name, size = match.groups()
+    key = "g06" if size == "0.6" else "g17"
+    api = f"https://huggingface.co/api/models/{repo}/revision/{ref}?blobs=true"
+    try:
+        data = json.loads(retry(lambda: read_small(api, ("huggingface.co",))))
+        revision = data["sha"]
+        if not re.fullmatch("[a-f0-9]{40}", revision) or ref not in ("main", revision):
+            raise Problem("无法核对仓库版本。")
+        lfs = next(f["lfs"] for f in data["siblings"] if f["rfilename"] == name)
+        source = checked_source(key, dict(url=f"https://huggingface.co/{repo}/resolve/{revision}/{name}",
+                                          size=lfs["size"], sha=lfs["sha256"]))
+        return dict(key=key, source=source)
+    except (ValueError, KeyError, TypeError, StopIteration):
+        raise Problem("无法核对权重大小与 SHA-256，请检查公开文件链接。") from None
+
+
+def download_source(path):
+    return settings().get("downloads", {}).get(str(path))
 
 
 def locations():
@@ -179,9 +251,13 @@ def digest(path):
     return h.hexdigest()
 
 
-def verify(key, root, full=True, strict=True):
+def verify(key, root, full=True, strict=True, source=None):
     root = Path(root).resolve()
-    for name, (sha, size) in expected(key).items():
+    files = expected(key)
+    if source:
+        weight = checked_source(key, source)
+        files = {weight["target"]: (weight["sha"], weight["size"])}
+    for name, (sha, size) in files.items():
         if not strict and name in ("NOTICE", "LICENSE", "MODIFICATIONS.md"):
             continue
         p = root/name
@@ -258,7 +334,9 @@ def plan(cfg):
                 dev="cpu"
         comp = component(k,dev)
         if available(k,paths) and (not comp or available(comp,paths)):
-            return dict(key=k, device=dev, path=paths[k], runtime=paths.get(comp,""),
+            source = download_source(paths[k])
+            version = source["sha"][:12] if source else CAT[k]["version"]
+            return dict(key=k, device=dev, path=paths[k], version=version, runtime=paths.get(comp,""),
                         cpu_runtime=paths.get(component(k,"cpu"),""), terms=cfg.get("terms",""),
                         automatic=cfg["device"]=="auto")
     if CUSTOM and cfg["model"]=="auto":
@@ -299,21 +377,22 @@ def unpack(item, src, target):
                     copy(entry,z.extractfile(e))
 
 
-def install(key, work, report, cache=None):
+def install(key, work, report, cache=None, source=None):
     from .network import fetch, retry, Temporary
     if key not in CAT or not CAT[key]["files"]:
         raise Problem("此资产只支持本地关联。")
-    total, _, peak = sizes(key)
+    total, _, peak = sizes(key, source)
     if shutil.disk_usage(work).free < peak:
         raise Problem(f"安装空间不足，请预留 {peak/1e9:.2f} GB。")
     target = work/"stage"
     target.mkdir()
     complete = 0
-    for i,item in enumerate(CAT[key]["files"]):
+    files = [checked_source(key, source)] if source else CAT[key]["files"]
+    for i,item in enumerate(files):
         tmp = work/f"part{i}"
         def receive():
             received, last = 0, -1
-            with fetch(item["url"], DOMAINS) as response, tmp.open("wb") as out:
+            with fetch(item["url"], ("huggingface.co", "hf.co") if source else DOMAINS) as response, tmp.open("wb") as out:
                 for b in response.iter_content(512*1024):
                     received += len(b)
                     if received > item["size"]:
@@ -344,11 +423,13 @@ def install(key, work, report, cache=None):
                 tmp.rename(path)
         complete += item["size"]
     report("逐文件校验")
-    verify(key,target)
+    verify(key, target, source=source)
     return target
 
 
-def activate(key, stage, root, external=False):
+def activate(key, stage, root, external=False, source=None):
+    if source:
+        source = checked_source(key, source)
     with LOCK:
         state = settings()
         paths = state.get("paths", {})
@@ -364,7 +445,10 @@ def activate(key, stage, root, external=False):
         previous = state.get("previous", {})
         if old and old != str(dest):
             previous[key] = old
-        change(paths=paths, managed=managed, previous=previous)
+        downloads = state.get("downloads", {})
+        if source and not external:
+            downloads[str(dest)] = source
+        change(paths=paths, managed=managed, previous=previous, downloads=downloads)
 
 
 def remove(key, folder):
@@ -373,11 +457,12 @@ def remove(key, folder):
         state = settings()
         paths, managed = state.get("paths",{}), state.get("managed",{})
         prev = state.get("previous", {})
+        downloads = state.get("downloads", {})
         path = Path(folder)
         if managed.get(folder) == key:
             if not path.name.startswith("vs-"+key+"-") or path.resolve()!=path:
                 raise Problem("目录位置异常，无法安全移除。")
-            verify(key,path)
+            verify(key,path,source=downloads.get(folder))
             for name in expected(key):
                 (path/name).unlink()
             for sub in sorted({(path/n).parent for n in expected(key)},key=lambda p:-len(p.parts)):
@@ -386,8 +471,9 @@ def remove(key, folder):
                 except OSError:
                     pass
             managed.pop(folder)
+            downloads.pop(folder, None)
         if paths.get(key)==folder:
             paths.pop(key)
         if prev.get(key)==folder:
             prev.pop(key)
-        change(paths=paths,managed=managed,previous=prev)
+        change(paths=paths,managed=managed,previous=prev,downloads=downloads)

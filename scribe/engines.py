@@ -149,5 +149,5 @@ def run(plan, path, report, repeat=1):
              (" · 计算活动已确认，可能混合执行" if verified else " · 实际执行待确认"))
     metrics=dict(**stats, device=device, actual=actual, confirmed=verified, load=round(loaded,3),
                  times=timings, duration=path.stat().st_size/32000, stable=len(set(texts))==1,
-                 model=plan["key"], version=CAT[plan["key"]]["version"])
+                 model=plan["key"], version=plan.get("version", CAT[plan["key"]]["version"]))
     return result, metrics

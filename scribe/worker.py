@@ -79,6 +79,9 @@ def process(task,work):
         with (work/"audio.pcm").open("rb+") as f:
             f.truncate(min(32000*10,(work/"audio.pcm").stat().st_size))
         send(installed=True)
+    elif mode=="weight_info":
+        from .model import resolve_weight
+        send(info=resolve_weight(task["url"]))
     elif mode=="assets":
         from .model import verify
         for key in task["keys"]:
@@ -91,9 +94,9 @@ def process(task,work):
                     target=folder/"stage"/name
                     target.parent.mkdir(exist_ok=True,parents=True)
                     shutil.copyfile(Path(task["copy"])/name,target)
-                verify(key,folder/"stage")
+                verify(key,folder/"stage",source=task.get("source"))
             else:
-                install(key,folder,stage)
+                install(key,folder,stage,source=task.get("source"))
         send(installed=True)
     elif mode=="infer":
         from .engines import run,sample

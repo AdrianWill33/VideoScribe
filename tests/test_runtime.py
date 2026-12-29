@@ -21,11 +21,11 @@ class Runtime(unittest.TestCase):
             root = Path(tmp).resolve()
             script = root / "start.pyw"
             script.write_bytes(Path("start.pyw").read_bytes())
-            bundled = root / ".lab/rc1-runtime"
+            bundled = root / ".venv/Scripts"
             bundled.mkdir(parents=True)
             for name in ("python.exe", "pythonw.exe"):
                 (bundled / name).touch()
-            with patch.object(sys, "executable", str(root/".venv/Scripts/pythonw.exe")), \
+            with patch.object(sys, "executable", str(root/".lab/rc1-runtime/pythonw.exe")), \
                     patch.dict(os.environ, {"TCL_LIBRARY":"invalid", "TK_LIBRARY":"invalid"}), \
                     patch("subprocess.Popen") as launch, patch("scribe.app.main") as main:
                 with self.assertRaises(SystemExit):

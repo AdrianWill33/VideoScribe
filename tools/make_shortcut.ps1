@@ -2,8 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 $launcher = Join-Path $project 'VideoScribe.lnk'
-$python = Join-Path $project '.lab\rc1-runtime\pythonw.exe'
-if (-not (Test-Path -LiteralPath $python)) { $python = Join-Path $project '.venv\Scripts\pythonw.exe' }
+$python = Join-Path $project '.venv\Scripts\pythonw.exe'
 $icon = Join-Path $project 'scribe\VideoScribe.ico'
 if (-not (Test-Path -LiteralPath $python)) { throw 'Please install the project environment first.' }
 if (Test-Path -LiteralPath $launcher) { throw 'VideoScribe.lnk already exists.' }

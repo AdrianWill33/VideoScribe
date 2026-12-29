@@ -17,7 +17,7 @@ from .center import center, options, request_install, trial_result, details
 from .assets import package_keys
 from .reader import Reader
 from .theme import FONT, colors as c, Appearance
-from .widgets import brand, button, clock, copy_text, label, row
+from .widgets import enable_copy, brand, button, clock, copy_text, label, row
 
 
 LANGUAGES = {"自动判断": "", "中文": "zh", "英语": "en", "日语": "ja", "韩语": "ko", "粤语": "yue"}
@@ -56,6 +56,7 @@ class App:
         self.folder = initial_folder()
         self.force = tk.BooleanVar()
         self.lang = tk.StringVar(value="自动判断")
+        enable_copy(root)
         self.root.title(TITLE)
         # 低分辨率或较高系统缩放下留出任务和操作区。
         scale = min(root.winfo_fpixels("1i") / 96, root.winfo_screenheight() / 675,
@@ -63,22 +64,18 @@ class App:
         root.tk.call("tk", "scaling", scale * 96 / 72)
         self.scale = scale
         self.appearance = root.appearance = Appearance(root, scale)
-        prefs = self.appearance.prefs
         root.configure(bg=c.BG)
         max_w, max_h = root.winfo_screenwidth() - 32, root.winfo_screenheight() - 75
         min_w, min_h = min(max_w, round(765*scale)), min(max_h, round(610*scale))
-        width = max(min_w, min(prefs.get("width", round(956*scale)), max_w))
-        height = max(min_h, min(prefs.get("height", round(720*scale)), max_h))
+        width, height = min_w, min_h
         root.geometry(f"{width}x{height}")
-        root.minsize(min_w, min_h)
-        if prefs.get("maximized") and root.state() != "withdrawn":
-            root.state("zoomed")
+        root.minsize(width, height)
         root.option_add("*Font", (FONT, 10))
-        self.compact = height < 680 * scale
+
         self.page = None
         self.home = tk.Frame(root, bg=c.BG)
         self.home.pack(fill="both", expand=True)
-        head = row(self.home, padx=22, pady=(10 if self.compact else 16, 12))
+        head = row(self.home, padx=22, pady=(12, 12))
         brand(head, scale)
         label(head, "VideoScribe", 16, c.INK, True).pack(side="left")
         self.model_btn = button(head, "设置", lambda: center(self), small=True)
@@ -124,6 +121,7 @@ class App:
         return "break"
 
     def color_states(self, event=None):
+        self.wave.itemconfigure("wave", fill=c.TEAL)
         for tag in WAITING:
             self.tree.tag_configure(tag, foreground=c.AMBER)
         self.tree.tag_configure("失败", foreground=c.WARN)
@@ -139,7 +137,7 @@ class App:
         bar = row(card, pady=(0, 6))
         label(bar, "视频链接", 11, c.INK, True).pack(side="left")
         button(bar, "清空", lambda: self.input.delete("1.0", "end"), small=True, flat=True).pack(side="right")
-        button(bar, "粘贴", self.paste, small=True).pack(side="right")
+        button(bar, "粘贴", self.paste, small=True, flat=True).pack(side="right")
         box = row(card)
         self.input = tk.Text(box, height=3, wrap="none", font=(FONT, 10),
                              width=1, undo=True, bg=c.FIELD, fg=c.INK, relief="flat", padx=10, pady=7,
@@ -157,13 +155,14 @@ class App:
                        activebackground=c.TINT, activeforeground=c.INK)
         for caption, event in [("粘贴", "<<Paste>>"), ("复制", "<<Copy>>"), ("剪切", "<<Cut>>")]:
             menu.add_command(label=caption, command=lambda e=event: self.input.event_generate(e))
-        self.input.bind("<Button-3>", lambda e: menu.tk_popup(e.x_root, e.y_root))
-        tips = row(card, pady=(4, 5))
-        label(tips, "Ctrl + Enter  提取", 9, c.MUTED).pack(side="right")
-        self.feedback = label(tips, "", 9, c.MUTED, cursor="hand2")
-        self.feedback.pack(side="left", expand=True, fill="x")
+        def edit_menu(event):
+            menu.tk_popup(event.x_root, event.y_root)
+            return "break"
+        self.input.bind("<Button-3>", edit_menu)
+        self.feedback = label(bar, "", 9, c.MUTED, cursor="hand2")
+        self.feedback.pack(side="left", expand=True, fill="x", padx=12)
         self.feedback.bind("<Button-1>", self.jump_error)
-        actions = row(card, pady=(3, 0))
+        actions = row(card, pady=(12, 0))
         self.go = button(actions, "  提取文稿  ", self.submit, True)
         self.go.pack(side="right")
         self.batch_btn = button(actions, "本批设置", lambda: options(self), small=True)
@@ -180,16 +179,14 @@ class App:
         self.show_folder()
 
     def build_tasks(self, scale, width):
-        bar = self.toolbar = row(self.home, padx=22, pady=(8 if self.compact else 15, 7))
+        bar = self.toolbar = row(self.home, padx=22, pady=(10, 7))
         label(bar, "提取队列", 11, c.INK, True).pack(side="left")
         self.clear_btn = button(bar, "清除已结束", self.clear_done, small=True, flat=True)
         self.retry_all_btn = button(bar, "重试失败项", self.retry_all, small=True, flat=True)
-        selector=ttk.Combobox(bar,textvariable=self.filter,state="readonly",width=8,
+        selector=self.selector=ttk.Combobox(bar,textvariable=self.filter,state="readonly",width=8,
                               values=["全部","进行中","待处理","失败","已完成","已跳过","已取消"])
-        selector.pack(side="left",padx=6)
         selector.bind("<<ComboboxSelected>>",lambda e:self.apply_filter())
         self.fold=button(bar,"收起输入",self.toggle_input,small=True,flat=True)
-        self.fold.pack(side="left")
         self.stats=label(self.home,"",9,c.MUTED)
         self.stats.pack(fill="x",padx=22)
         self.footer = tk.Frame(self.home, bg=c.BG)
@@ -223,8 +220,8 @@ class App:
         self.table.pack(fill="both", expand=True, padx=22)
         tree = self.tree = ttk.Treeview(self.table, show="headings", selectmode="browse", height=3,
                                        columns=("line", "platform", "title", "origin", "state"))
-        for col, heading, w in [("line", "行号", 53), ("platform", "平台", 84), ("title", "视频", 140),
-                                ("origin", "文字来源", 140), ("state", "状态", 198)]:
+        for col, heading, w in [("line", "行号", 48), ("platform", "平台", 76), ("title", "视频", 140),
+                                ("origin", "文字来源", 140), ("state", "状态", 152)]:
             tree.heading(col, text=heading, anchor="w")
             tree.column(col, width=int(w * scale), minwidth=40, stretch=col == "title")
         scroll = ttk.Scrollbar(self.table, command=tree.yview)
@@ -237,6 +234,14 @@ class App:
         self.empty = tk.Frame(self.table, bg=c.PAPER)
         center = tk.Frame(self.empty, bg=c.PAPER)
         center.place(relx=.5, rely=.5, anchor="center")
+        self.wave = tk.Canvas(center, width=round(82*scale), height=round(50*scale),
+                              bg=c.PAPER, bd=0, highlightthickness=0)
+        self.wave.pack(pady=(0, 12))
+        for i, h in enumerate((4, 9, 6, 16, 22, 11, 17, 7, 4)):
+            x = (9 + 8*i)*scale
+            self.wave.create_line(x, (25-h)*scale, x, (25+h)*scale,
+                                  width=round(4*scale), capstyle="round",
+                                  fill=c.TEAL, tags="wave")
         label(center, "暂无任务", 11, c.MUTED).pack()
         button(center, "查看文稿示例", self.example, flat=True).pack(pady=(6, 0))
 
@@ -589,11 +594,16 @@ class App:
             if self.selected() is j:self.tree.selection_remove(j.uid)
         elif self.filter.get()!="全部" and not self.tree.parent(j.uid) and j.uid not in self.tree.get_children():
             self.tree.move(j.uid,"","end")
-        if j.stage=="失败":state="失败 · "+j.error[:18]
         self.tree.item(j.uid, values=(j.number or "—", j.platform or "—", line(j.title),
                                      j.origin or "—", state), tags=(j.stage,))
 
     def refresh(self):
+        if self.jobs or not self.card.winfo_manager():
+            self.selector.pack(side="left", padx=8)
+            self.fold.pack(side="left")
+        else:
+            self.selector.pack_forget()
+            self.fold.pack_forget()
         if self.jobs:
             self.empty.place_forget()
         else:
@@ -799,15 +809,6 @@ class App:
         unsaved=sum(j.stage=="保存失败，结果暂存" for j in self.jobs.values())
         if (pending or unsaved) and not messagebox.askyesno("确认关闭",f"将取消 {pending} 个任务，丢弃 {unsaved} 份尚未保存的文稿。确定退出吗？",default="no",parent=self.root):
             return
-        if self.appearance.prefs["remember"] and self.root.state() in ("normal", "zoomed"):
-            geometry = dict(maximized=self.root.state() == "zoomed")
-            if not geometry["maximized"]:
-                geometry.update(width=self.root.winfo_width(), height=self.root.winfo_height())
-            if any(self.appearance.prefs.get(k) != v for k, v in geometry.items()):
-                try:
-                    self.appearance.update(**geometry)
-                except OSError:
-                    pass
         self.closing = True
         self.root.withdraw()
         for job in self.jobs.values():

@@ -10,7 +10,7 @@ def sources():
     root = [
         ".gitignore", "AGENTS.md", "README.md", "PRD.md",
         "docs/ARCHITECTURE.md", "docs/VALIDATION.md",
-        "requirements.txt", "requirements-win311.lock",
+        "requirements.txt", "requirements-win314.lock",
         "启动 VideoScribe.cmd", "修复依赖.cmd", "runtime.cmd", "start.pyw",
         "scribe/catalog.json", "scribe/VideoScribe.ico", "scribe/samples/cases.json",
     ]

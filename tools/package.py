@@ -52,7 +52,7 @@ for path in [*source.glob("*.py"),*assets]:
     shutil.copyfile(path,target)
 shutil.copyfile("start.pyw",app/"start.pyw")
 shutil.copyfile("tools/selfcheck.py",app/"selfcheck.py")
-for doc in ("README.md","requirements-win311.lock"):
+for doc in ("README.md","requirements-win314.lock"):
     shutil.copyfile(doc,root/doc)
 launcher=root/"VideoScribe.exe"
 subprocess.run([str(compiler),"/nologo","/target:winexe","/platform:x64","/codepage:65001","/reference:System.Windows.Forms.dll",

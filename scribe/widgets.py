@@ -1,7 +1,73 @@
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 
 from .theme import FONT, colors as c
+
+def enable_copy(root):
+    """为 Tk 静态文字、只读结果和表格共用一个菜单，保留编辑框自己的选择行为。"""
+    menu = tk.Menu(root, tearoff=False)
+
+    def contents(widget, event=None):
+        if isinstance(widget, ttk.Treeview):
+            if event:
+                item = widget.identify_row(event.y)
+                if not item:
+                    return []
+                widget.selection_set(item)
+                widget.focus(item)
+            if not widget.selection():
+                return []
+            values = list(map(str, widget.item(widget.selection()[0], "values")))
+            options = [("复制整行", "\t".join(values))]
+            if event:
+                column = widget.identify_column(event.x)
+                if column and 0 < int(column[1:]) <= len(values):
+                    options.insert(0, ("复制单元格", values[int(column[1:])-1]))
+            return options
+        if isinstance(widget, tk.Text):
+            if widget.tag_ranges("sel"):
+                return [("复制所选文字", widget.get("sel.first", "sel.last"))]
+            return [("复制全文", widget.get("1.0", "end-1c"))]
+        if isinstance(widget, (tk.Entry, ttk.Entry)):
+            if widget.selection_present():
+                return [("复制所选文字", widget.get()[widget.index("sel.first"):widget.index("sel.last")])]
+            return [("复制", widget.get())]
+        return [("复制文字", str(widget.cget("text")))]
+
+    def copy(widget, text):
+        if text:
+            copy_text(widget, text, lambda: None)
+        return "break"
+
+    def popup(event):
+        widget = event.widget
+        options = contents(widget, event)
+        menu.delete(0, "end")
+        for name, text in options:
+            if text:
+                menu.add_command(label=name, command=lambda value=text: copy(widget, value))
+        if isinstance(widget, (tk.Entry, ttk.Entry, tk.Text)) and str(widget["state"]) == "normal":
+            menu.add_command(label="粘贴", command=lambda: widget.event_generate("<<Paste>>"))
+        if menu.index("end") is not None:
+            menu.tk_popup(event.x_root, event.y_root)
+        return "break"
+
+    def selected(event):
+        options = contents(event.widget)
+        if options:
+            return copy(event.widget, options[0][1])
+
+    for name in ("Label", "Treeview", "Text", "Entry", "TEntry", "TCombobox",
+                 "Button", "Checkbutton", "Radiobutton"):
+        root.bind_class(name, "<Button-3>", popup)
+    for name in ("Label", "Treeview"):
+        root.bind_class(name, "<<Copy>>", selected)
+    def focus_label(event):
+        widget = event.widget
+        if widget.winfo_exists() and not widget.bind("<Button-1>"):
+            widget.focus_set()
+    root.bind_class("Label", "<Button-1>", focus_label)
+
 
 def label(parent, text="", size=10, color=None, bold=False, **kw):
     return tk.Label(parent, text=text, bg=parent["bg"], fg=color or c.INK, anchor="w",
@@ -43,6 +109,32 @@ def copy_text(root, content, notify, on_error=None):
             on_error()
         else:
             messagebox.showerror("无法复制", "剪贴板正被占用，请稍后重试。", parent=root)
+
+
+def theme_preview(parent, name, scale):
+    """用固定的深浅配色预览选项，随系统的预览各占一半。"""
+    from .theme import PAIRS
+    w, h = round(108 * scale), round(58 * scale)
+    icon = tk.PhotoImage(master=parent, width=w, height=h)
+    for index in (0, 1):
+        left = w // 2 if name == "跟随系统" and index else 0
+        right = w // 2 if name == "跟随系统" and not index else w
+        if name == ("深色", "浅色")[index]:
+            continue
+
+        def rect(color, x, y, x2, y2):
+            start, stop = max(left, round(x*scale)), min(right, round(x2*scale))
+            if start < stop:
+                icon.put(PAIRS[color][index], to=(start, round(y*scale), stop, round(y2*scale)))
+        rect("EDGE", 0, 0, 108, 58)
+        rect("BG", 1, 1, 107, 57)
+        rect("PAPER", 1, 1, 107, 12)
+        rect("ACTION", 6, 4, 12, 10)
+        rect("PAPER", 26, 17, 102, 52)
+        rect("MUTED", 32, 23, 63, 26)
+        rect("EDGE", 32, 30, 95, 33)
+        rect("ACTION", 72, 39, 95, 46)
+    return icon
 
 
 def brand(parent, scale):

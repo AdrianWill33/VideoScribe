@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .document import line, render
-from .theme import FONT, colors as c, SPACING
+from .theme import FONT, colors as c
 from .widgets import button, copy_text, label, row
 
 
@@ -11,8 +11,6 @@ class Reader:
     def __init__(self, parent, job, original=None):
         self.job = job
         self.original = original
-        self.appearance = parent.appearance
-        self.font_size = self.appearance.prefs["size"]
         self.term = None
         self.match = None
         win = self.win = tk.Toplevel(parent, bg=c.PAPER)
@@ -24,8 +22,6 @@ class Reader:
         win.minsize(min(width, round(640*scale)), min(height, round(420*scale)))
         win.bind("<Escape>", lambda e: win.destroy())
         win.bind("<Control-f>", self.focus_search)
-        win.bind("<Control-equal>", lambda e: self.resize(1))
-        win.bind("<Control-minus>", lambda e: self.resize(-1))
         video = job.video
         top = tk.Frame(win, bg=c.PAPER, padx=28, pady=16)
         top.pack(fill="x")
@@ -55,13 +51,12 @@ class Reader:
         self.search.bind("<KeyRelease>", self.reset_if_changed)
         self.status = label(find, "", 9, c.MUTED, width=8, justify="center")
         self.status.pack(side="left", padx=5)
-        for caption, action in [("上一处", lambda: self.find(True)), ("下一处", self.find),
-                              ("A−", lambda: self.resize(-1)), ("A+", lambda: self.resize(1))]:
+        for caption, action in [("上一处", lambda: self.find(True)), ("下一处", self.find)]:
             button(find, caption, action, small=True, flat=True).pack(side="left")
         panel = tk.Frame(win, bg=c.PAPER)
         panel.pack(fill="both", expand=True)
         text = self.text = tk.Text(panel, wrap="char", bg=c.PAPER, fg=c.INK, bd=0, padx=30, pady=18, spacing2=7,
-                                   spacing3=3, highlightthickness=0, font=(FONT, self.font_size), cursor="xterm")
+                                   spacing3=3, highlightthickness=0, font=(FONT, 12), cursor="xterm")
         scroll = ttk.Scrollbar(panel, command=text.yview)
         scroll.pack(side="right", fill="y")
         text.configure(yscrollcommand=scroll.set)
@@ -71,34 +66,6 @@ class Reader:
         text.config(state="disabled")
         text.bind("<Control-a>", self.select_all)
         text.focus_set()
-        self.layout = None
-        text.bind("<Control-MouseWheel>", self.zoom)
-        win.bind("<<AppearanceChanged>>", self.apply_preferences)
-        self.apply_preferences()
-
-    def apply_preferences(self, event=None):
-        prefs = self.appearance.prefs
-        layout = prefs["size"], prefs["spacing"]
-        if layout == self.layout:
-            return
-        first = self.text.index("@0,0")
-        self.layout = layout
-        self.font_size = prefs["size"]
-        self.text.configure(font=(FONT, self.font_size), spacing2=SPACING[prefs["spacing"]],
-                            spacing3=SPACING[prefs["spacing"]] // 2)
-        self.text.yview(first)
-
-    def zoom(self, event):
-        self.resize(1 if event.delta > 0 else -1)
-        return "break"
-
-    def resize(self, direction):
-        size = max(9, min(23, self.font_size + direction))
-        try:
-            self.appearance.update(size=size)
-        except OSError:
-            self.meta.config(text="字号未保存，请检查配置目录权限。", fg=c.WARN)
-        self.apply_preferences()
 
     def focus_search(self, event):
         self.search.focus_set()
